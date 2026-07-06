@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum ServiceType {
+  CAR
+  MOTORCYCLE
+}
+
+enum PaymentMethod {
+  ON_SITE
+  ONLINE
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+enum BookingStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+// core bussiness model
+model Service {
+  id              String      @id @default(uuid())
+  name            String
+  type            ServiceType
+  price           Decimal     @db.Decimal(10, 2)
+  durationMinutes Int
+  
+  bookings        Booking[]
+}
+
+model MasterSlot {
+  id          String      @id @default(uuid())
+  time        String      // Contoh: "08:00"  
+  serviceType ServiceType
+  order       Int         // sorting
+  isActive    Boolean     @default(true)
+  
+  bookings    Booking[]
+
+  @@unique([time, serviceType])
+}
+
+model Booking {
+  id             String        @id @default(uuid()) // Atau gunakan cuid()/format custom
+  customerName   String
+  waNumber       String?
+  licensePlate   String
+  
+  // Relasi Layanan & Waktu
+  serviceId      String
+  service        Service       @relation(fields: [serviceId], references: [id])
+  
+  bookingDate    DateTime      @db.Date // HANYA menyimpan tanggal (YYYY-MM-DD)
+  slotId         String
+  masterSlot     MasterSlot    @relation(fields: [slotId], references: [id])
+  
+  // Status Operasional & Pembayaran
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(UNPAID)
+  bookingStatus  BookingStatus @default(PENDING)
+  
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Relasi ke Log Pembayaran
+  // paymentLogs    PaymentLog[]
+
+  // Mencegah Double Booking di tingkat MySQL
+  @@unique([bookingDate, slotId]) 
+}
