@@ -1,6 +1,7 @@
+
 generator client {
   provider = "prisma-client"
-  output = "../src/generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -29,53 +30,114 @@ enum BookingStatus {
 }
 
 // core bussiness model
+
 model Service {
   id              String      @id @default(uuid())
   name            String
   type            ServiceType
   price           Decimal     @db.Decimal(10, 2)
   durationMinutes Int
-  
   bookings        Booking[]
 }
 
 model MasterSlot {
   id          String      @id @default(uuid())
-  time        String      // Contoh: "08:00"  
+  time        String // Contoh: "08:00"  
   serviceType ServiceType
-  order       Int         // sorting
+  order       Int // sorting
   isActive    Boolean     @default(true)
-  
   bookings    Booking[]
 
   @@unique([time, serviceType])
 }
 
 model Booking {
-  id             String        @id @default(uuid()) // Atau gunakan cuid()/format custom
-  customerName   String
-  waNumber       String?
-  licensePlate   String
-  
+  id            String        @id @default(uuid()) // Atau gunakan cuid()/format custom
+  customerName  String
+  waNumber      String?
+  licensePlate  String
   // Relasi Layanan & Waktu
-  serviceId      String
-  service        Service       @relation(fields: [serviceId], references: [id])
-  
-  bookingDate    DateTime      @db.Date // HANYA menyimpan tanggal (YYYY-MM-DD)
-  slotId         String
-  masterSlot     MasterSlot    @relation(fields: [slotId], references: [id])
-  
+  serviceId     String
+  service       Service       @relation(fields: [serviceId], references: [id])
+  bookingDate   DateTime      @db.Date // HANYA menyimpan tanggal (YYYY-MM-DD)
+  slotId        String
+  masterSlot    MasterSlot    @relation(fields: [slotId], references: [id])
   // Status Operasional & Pembayaran
-  paymentMethod  PaymentMethod
-  paymentStatus  PaymentStatus @default(UNPAID)
-  bookingStatus  BookingStatus @default(PENDING)
-  
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(UNPAID)
+  bookingStatus BookingStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   // Relasi ke Log Pembayaran
   // paymentLogs    PaymentLog[]
 
   // Mencegah Double Booking di tingkat MySQL
-  @@unique([bookingDate, slotId]) 
+  @@unique([bookingDate, slotId])
+}
+
+
+// auth models
+
+model User {
+  id            String    @id
+  name          String    @db.Text
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?   @db.Text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?  @db.Text
+  userAgent String?  @db.Text
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId(length: 191)])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @db.Text
+  providerId            String    @db.Text
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId(length: 191)])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String   @db.Text
+  value      String   @db.Text
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier(length: 191)])
+  @@map("verification")
 }
