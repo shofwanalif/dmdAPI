@@ -17,7 +17,10 @@ export async function authenticate(
       logger.error("Authentication Error", {
         message: "unauthorized",
       });
-      return res.status(401).json({ error: "unauthorized" });
+      return res.status(401).json({
+        error: "unauthorized",
+        message: "login to access this resource",
+      });
     }
 
     req.session = session;

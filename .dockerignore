@@ -1,0 +1,24 @@
+# Git
+.git
+.gitignore
+
+# Environment files — jangan sampai secret terbawa ke image
+.env
+.env.*
+!.env.example
+
+# Dependencies — akan di-install ulang di container
+node_modules
+
+# Build output — akan di-build ulang di container
+dist
+
+# Dokumentasi — tidak diperlukan di runtime
+*.md
+
+# Docker context
+.dockerignore
+
+# OS files
+.DS_Store
+Thumbs.db

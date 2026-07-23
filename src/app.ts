@@ -4,7 +4,10 @@ import { loggerMiddleware } from "./middleware/loggermidleware";
 import { errorHandler } from "./middleware/errorhandler";
 import { authenticate } from "./middleware/authmiddleware";
 import { auth } from "./utils/auth";
-import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import { toNodeHandler } from "better-auth/node";
+import slotRoute from "./modules/slots/slot.route";
+import serviceRoute from "./modules/service/service.route";
+import bookingRoute from "./modules/booking/booking.route";
 
 export const app = express();
 
@@ -12,6 +15,7 @@ app.use(
   cors({
     origin: ["http://localhost:3000", process.env.CLIENT_ORIGIN!],
     methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
   }),
 );
 
@@ -28,5 +32,9 @@ app.get("/", (req, res) => {
 app.get("/api/me", authenticate, (req, res) => {
   return res.status(200).json({ user: req.session?.user });
 });
+
+app.use("/api/slot", slotRoute);
+app.use("/api/service", serviceRoute);
+app.use("/api/booking", bookingRoute);
 
 app.use(errorHandler);
