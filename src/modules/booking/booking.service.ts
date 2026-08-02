@@ -141,7 +141,7 @@ export const bookingServices = {
         skip: (page - 1) * limit,
         take: limit,
         include: {
-          service: { select: { name: true } },
+          service: { select: { name: true, type: true } },
           masterSlot: { select: { time: true } },
         },
       }),
@@ -223,6 +223,7 @@ export const bookingServices = {
             }),
             ...(data.slotId && { slotId: data.slotId }),
             ...(data.bookingStatus && { bookingStatus: data.bookingStatus }),
+            ...(data.paymentStatus && { paymentStatus: data.paymentStatus }),
           },
           select: {
             id: true,

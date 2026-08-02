@@ -30,6 +30,8 @@ export const auth = betterAuth({
     },
   },
 
+  trustedOrigins: ["http://localhost:3000", process.env.CLIENT_ORIGIN!],
+
   session: {
     expiresIn: 60 * 60 * 24, // 1 day
     updateAge: 60 * 60 * 8,

@@ -54,7 +54,10 @@ export const updateBookingSchema = z
   .object({
     bookingDate: bookingDateSchema.optional(),
     slotId: z.string().uuid("slotId tidak valid").optional(),
-    bookingStatus: z.enum(["PENDING", "COMPLETED", "CANCELLED"]).optional(),
+    bookingStatus: z
+      .enum(["PENDING", "COMPLETED", "CANCELLED"])
+      .optional(),
+    paymentStatus: z.enum(["UNPAID", "PAID"]).optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "Minimal satu field harus diisi untuk update",

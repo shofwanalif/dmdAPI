@@ -14,16 +14,16 @@ export const app = express();
 app.use(
   cors({
     origin: ["http://localhost:3000", process.env.CLIENT_ORIGIN!],
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
   }),
 );
 
+app.use(loggerMiddleware);
+
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
-
-app.use(loggerMiddleware);
 
 app.get("/", (req, res) => {
   res.send("Hello World!");
