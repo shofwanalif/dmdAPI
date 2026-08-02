@@ -16,6 +16,22 @@ export const auth = betterAuth({
     autoSignIn: false,
   },
 
+  advanced: {
+    useSecureCookies: process.env.NODE_ENV === "production",
+
+    crossSubDomainCookies: {
+      enabled: process.env.NODE_ENV === "production",
+      domain: process.env.COOKIE_DOMAIN,
+    },
+
+    defaultCookieAttributes: {
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
+  },
+
+  trustedOrigins: ["http://localhost:3000", process.env.CLIENT_ORIGIN!],
+
   session: {
     expiresIn: 60 * 60 * 24, // 1 day
     updateAge: 60 * 60 * 8,

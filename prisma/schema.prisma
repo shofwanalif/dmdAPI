@@ -48,11 +48,13 @@ model MasterSlot {
   isActive    Boolean     @default(true)
   bookings    Booking[]
 
+  // masing - masing cuma punya satu slot
   @@unique([time, serviceType])
 }
 
 model Booking {
   id            String        @id @default(uuid()) // Atau gunakan cuid()/format custom
+  bookingCode   String        @unique
   customerName  String
   waNumber      String?
   licensePlate  String
